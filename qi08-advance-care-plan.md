@@ -51,7 +51,6 @@ None.
 * Identify intensive care episodes using the concept [Intensive Care (32037)](https://athena.ohdsi.org/search-terms/terms/32037).
   See [INDICATE Mapping recommendations](https://indicate-eu.github.io/data-dictionary/#/mapping-recommendations).
   In CDM, ICU stays should be represented as a [`VISIT_OCCURRENCE`](https://ohdsi.github.io/CommonDataModel/cdm54.html#visit_occurrence) with `visit_type_concept_id = 32037`.
-* "Decision authority documented" is satisfied by either the designated decision-maker (LOINC LA11786-3) or an active healthcare surrogate (SNOMED 762209), see [issue #10](https://github.com/umg-minai/indicate-qi-definitions/issues/10).
 
 | Category                               | Concept ID | Vocabulary | Concept Name                                  | Concept Code     | DD Concept Set                                                                                       |
 |----------------------------------------|------------|------------|-----------------------------------------------|------------------|------------------------------------------------------------------------------------------------------|
@@ -62,7 +61,6 @@ None.
 | Consultation with patient              | 37168078   | SNOMED     | Face to face consultation with patient        | 1237136005       | [Consultation with patient](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=289)     |
 | Consultation with patient              | 4089048    | SNOMED     | New patient consultation                      | 185387006        | [Consultation with patient](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=289)     |
 | Discussion about care plan with family | 4247376    | SNOMED     | Discussion about care plan with family        | 406140001        | ?                                                                                                    |
-| Decision authority documented          | 45877806   | LOINC      | The patient has designated a decision-maker … | LA11786-3        | [Decision authority documented](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=342) |
 | Decision authority documented          | 762209     | SNOMED     | Active healthcare surrogate                   | 3021000175108    | [Surrogate decision maker documented](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=290) |
 
 <!-- inject:Advance care plan agreed|Consultation with patient|Surrogate decision maker documented -->
