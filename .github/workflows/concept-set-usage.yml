@@ -1,0 +1,143 @@
+# Checks that the text of a QI definition uses every concept set that its inject comments name.
+# scripts/concept_set_usage.py lists the names and checks the answers; Claude judges which passage
+# of the text uses a concept set.
+name: Concept set usage
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'qi*.md'
+      - 'scripts/concept_set_usage.py'
+      - '.github/workflows/concept-set-usage.yml'
+  # all QI definitions of a branch; the result is in the summary of the run
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: concept-set-usage-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # as the Claude review: for pull requests of this repository that a person works on
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event.sender.type == 'User' &&
+        github.event.pull_request.draft == false &&
+        github.event.pull_request.head.repo.full_name == github.repository
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      PULL_REQUEST: ${{ github.event.pull_request.number }}
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.COMMIT }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      # A pull request: the QI definitions that it changes, or all of them if it changes the check.
+      - name: List the concept sets of the inject comments
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls qi[0-9][0-9]-*.md > "$RUNNER_TEMP/all.txt"
+          if [ -n "$PULL_REQUEST" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$PULL_REQUEST/files" --paginate \
+               --jq '.[] | select(.status != "removed") | .filename' > "$RUNNER_TEMP/changed.txt"
+            if grep -q -x -F -e 'scripts/concept_set_usage.py' -e '.github/workflows/concept-set-usage.yml' "$RUNNER_TEMP/changed.txt"; then
+              cp "$RUNNER_TEMP/all.txt" "$RUNNER_TEMP/files.txt"
+            else
+              cp "$RUNNER_TEMP/changed.txt" "$RUNNER_TEMP/files.txt"
+            fi
+          else
+            cp "$RUNNER_TEMP/all.txt" "$RUNNER_TEMP/files.txt"
+          fi
+          python3 scripts/concept_set_usage.py prepare --output .concept-set-usage --files-from "$RUNNER_TEMP/files.txt"
+          echo "units=$(jq '.units | length' .concept-set-usage/units.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Ask Claude which concept sets the text uses
+        id: claude
+        if: steps.prepare.outputs.units != '0'
+        uses: anthropics/claude-code-action@v1
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Check whether the text of the QI definitions uses the concept sets that their inject comments name.
+
+            The directory .concept-set-usage was prepared for this check:
+            - units.json: under "units", every concept set or group of concept sets that an inject comment
+              (<!-- inject:A|B -->) of a QI definition names. "name" is the name in the comment. "concept_sets"
+              are the concept sets of the data dictionary behind it (several: the name stands for a group) and
+              "concepts" are their concepts; long names are cut with "…". Both only help to understand what
+              the name means.
+            - text/<file>: the definition without its tables and inject comments. The line numbers are those
+              of the file in the repository. Judge by these files only, not by the files in the repository:
+              a table does not count as text.
+
+            For every unit, decide whether the text of its file uses it: whether the indicator, as the text
+            describes it, needs data of this concept set or group.
+            - It is used if a passage refers to it by its name, an abbreviation, a synonym or a description
+              that can only mean it. Examples: "mechanically ventilated" uses Invasive mechanical ventilation,
+              "PaO2" uses Oxygen partial pressure in arterial blood, "Intubated (Device Exposure)" uses
+              Endotracheal tube.
+            - A group is used if the text refers to the group as a whole or to at least one of its concept sets.
+            - Every section counts (description, definitions, guidance, populations, numerator, denominator,
+              exclusions, notes). Prefer a passage that states a rule over one that gives background.
+            - It is not used if no passage refers to it, or if the text only says that it is not needed.
+              If a passage could mean it but a reader could not tell, answer false and say what is unclear.
+
+            Answer for every unit of units.json, with "file" and "name" exactly as given there:
+            - used: true or false
+            - line and quote (only if used): the line number in text/<file> and the passage, copied character
+              for character from that one line, at most 200 characters. The quote is checked against the file.
+            - explanation: one sentence. If not used: what you looked for and what the text says instead.
+
+            Read every file under text/ in full before you answer. Do not modify files.
+          # Only reading tools, and nothing that no rule allows: the answer is all that leaves this step.
+          claude_args: |
+            --model opus
+            --max-turns 30
+            --permission-mode default
+            --allowedTools "Read,Glob,Grep"
+            --json-schema '{"type":"object","properties":{"units":{"type":"array","items":{"type":"object","properties":{"file":{"type":"string"},"name":{"type":"string"},"used":{"type":"boolean"},"line":{"type":"integer"},"quote":{"type":"string"},"explanation":{"type":"string"}},"required":["file","name","used","explanation"]}}},"required":["units"]}'
+
+      # One comment on the pull request, with what is to correct only. It is replaced by the next run
+      # and removed when nothing is left.
+      - name: Report the concept sets that the text does not use
+        env:
+          ANSWERS: ${{ steps.claude.outputs.structured_output }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$ANSWERS" > "$RUNNER_TEMP/answers.json"
+          status=0
+          python3 scripts/concept_set_usage.py report --directory .concept-set-usage \
+                  --answers "$RUNNER_TEMP/answers.json" --repository "$GITHUB_REPOSITORY" --commit "$COMMIT" \
+                  --comment "$RUNNER_TEMP/comment.md" --summary "$RUNNER_TEMP/summary.md" || status=$?
+          if [ "$status" -gt 1 ]; then exit "$status"; fi
+          cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$PULL_REQUEST" ]; then
+            comments="repos/$GITHUB_REPOSITORY/issues/$PULL_REQUEST/comments"
+            previous=$(gh api "$comments" --paginate \
+                         --jq '.[] | select(.body | startswith("<!-- concept-set-usage -->")) | .id' | head -n 1)
+            if [ -s "$RUNNER_TEMP/comment.md" ]; then
+              if [ -n "$previous" ]; then
+                gh api --silent --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$previous" -F body=@"$RUNNER_TEMP/comment.md"
+              else
+                gh api --silent --method POST "$comments" -F body=@"$RUNNER_TEMP/comment.md"
+              fi
+            elif [ -n "$previous" ]; then
+              gh api --silent --method DELETE "repos/$GITHUB_REPOSITORY/issues/comments/$previous"
+            fi
+          fi
+          exit "$status"
