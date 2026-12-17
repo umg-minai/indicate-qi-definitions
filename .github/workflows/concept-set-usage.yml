@@ -96,6 +96,10 @@ jobs:
               exclusions, notes). Prefer a passage that states a rule over one that gives background.
             - It is not used if no passage refers to it, or if the text only says that it is not needed.
               If a passage could mean it but a reader could not tell, answer false and say what is unclear.
+            - It is not used if the text only calculates its value from other data and never asks for a
+              recorded value of it. An ideal body weight that is always calculated from the body height
+              does not use Ideal body weight. "If the entry IBW is given we chose the most recent one",
+              followed by a formula for the case that it is missing, does use it.
 
             Answer for every unit of units.json, with "file" and "name" exactly as given there:
             - used: true or false
