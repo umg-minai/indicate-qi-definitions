@@ -112,7 +112,7 @@ If multiple body height entries are given we chose the most recent one.
 ### Plateau pressure
 
 Not all ventilation devices record the plateau pressure (Pplat) in all ventilation modes.
-If Pplat measurements are not available for a given patient and time period, the quality indicator cannot be computed for that time period.
+If no Pplat measurement is available within the time window given in the notes of the *Numerator*, the observation counts as not fulfilled: it stays in the denominator and adds 0 to the numerator.
 
 ### Pressure difference
 
@@ -282,7 +282,7 @@ IF ALL(
 Notes:
 * Let `t` be the time of the PEEP measurement
   * Let `t_p` be the time of Pplat measurement used in the calculation
-    * The following conditions must hold: `(t - 2 hours) ≤ t_p ≤ t` and `t - t_p` is minimal among all such Plat measurements
+    * The following conditions must hold: `(t - 2 hours) ≤ t_p ≤ t` and `t - t_p` is minimal among all such Pplat measurements
     * If no such Pplat measurement exists, the whole observation (`IF ALL(…)`) contributes `0` to the `COUNT`
   * Let `t_t` be the time of the tidal volume measurement used in the calculation
     * The following conditions must hold: `(t - 2 hours) ≤ t_t ≤ t` and `t - t_t` is minimal among all such tidal volume measurements
