@@ -79,7 +79,7 @@ Advance care plan agreed
 AND
 (Consultation with patient OR Discussion about care plan with family)
 AND
-Decision authority documented
+Surrogate decision maker documented
 
 
 ## Numerator Exclusion
