@@ -73,27 +73,6 @@ the CRBSI incidence and VAP incidence.
   See [INDICATE Mapping recommendations](https://indicate-eu.github.io/data-dictionary/#/mapping-recommendations).
   In CDM, ICU stays should be represented as a [`VISIT_OCCURRENCE`](https://ohdsi.github.io/CommonDataModel/cdm54.html#visit_occurrence) with `visit_type_concept_id = 32037`.
 
-| Category | Concept ID | Vocabulary | Concept Name | Concept Code | DD Concept Set |
-|----------|------------|------------|--------------|--------------|----------------|
-| Intensive Care | 32037 | Visit | Intensive care | OMOP4822460 | N/A |
-| CRBSI | 42537216 | SNOMED | Catheter related bloodstream infection | 788163003 | [Catheter infection](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=31) |
-| CRBSI | 764921 | SNOMED | Infection of hemodialysis catheter | 6011000124100 | [Catheter infection](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=31) |
-| CRBSI | 4149606 | SNOMED | Infection of intravenous catheter | 312133006 | [Catheter infection](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=31) |
-| CRBSI | 42537043 | SNOMED | CLABSI - central line associated bloodstream infection | 736152001 | [Catheter infection](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=31) |
-| CRBSI | 4201197 | SNOMED | Candidemia associated with intravascular line | 432480003 | [Catheter infection](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=31) |
-| CRBSI | 42537495 | SNOMED | Infection of bloodstream associated with hemodialysis catheter in situ | 736918003 | [Catheter infection](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=31) |
-| CRBSI | 42537540 | SNOMED | Infection of bloodstream associated with temporary hemodialysis catheter in situ | 736984007 | [Catheter infection](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=31) |
-| CRBSI | 42537497 | SNOMED | Infection of bloodstream associated with tunneled hemodialysis catheter in situ | 736920000 | [Catheter infection](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=31) |
-| CVC | 4179206 | SNOMED | Central venous catheter | 52124006 | [Central venous catheter](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=291) |
-| CVC insertion | 4052413 | SNOMED | Central venous cannula insertion | 233527006 | [Central venous catheter](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=291) |
-| CVC insertion | 4051188 | SNOMED | Central venous cannula insertion via internal jugular vein | 233523003 | [Central venous catheter](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=291) |
-| CVC insertion | 4052415 | SNOMED | Central venous cannula insertion via subclavian vein | 233529009 | [Central venous catheter](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=291) |
-| CVC insertion | 4052416 | SNOMED | Central venous cannula insertion via femoral vein | 233530004 | [Central venous catheter](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=291) |
-| CVC removal | 4022792 | SNOMED | Removal of central venous line | 225749003 | [Central venous catheter](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=291) |
-| Invasive ventilation | 37158404 | SNOMED | Invasive mechanical ventilation | 1258985005 | [Invasive mechanical ventilation](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=306) |
-| VAP | 259992 | SNOMED | Ventilator associated pneumonia | 429271009 | [Ventilator-associated pneumonia](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=32) |
-
-
 <!-- inject:Catheter infection|Ventilator-associated pneumonia|Central venous catheter|Invasive mechanical ventilation -->
 | Priority | Concept ID                                                       | Descendants | Vocabulary | Concept Name                             | Concept Code | DD Concept Set                                                                                                      |
 |---       |---                                                               |---          |---         |---                                       |---           |---                                                                                                                  |

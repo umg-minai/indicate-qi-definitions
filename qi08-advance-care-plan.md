@@ -52,17 +52,6 @@ None.
   See [INDICATE Mapping recommendations](https://indicate-eu.github.io/data-dictionary/#/mapping-recommendations).
   In CDM, ICU stays should be represented as a [`VISIT_OCCURRENCE`](https://ohdsi.github.io/CommonDataModel/cdm54.html#visit_occurrence) with `visit_type_concept_id = 32037`.
 
-| Category                               | Concept ID | Vocabulary | Concept Name                                  | Concept Code     | DD Concept Set                                                                                       |
-|----------------------------------------|------------|------------|-----------------------------------------------|------------------|------------------------------------------------------------------------------------------------------|
-| Intensive Care                         | 32037      | Visit      | Intensive care                                | OMOP4822460      | N/A                                                                                                  |
-|----------------------------------------|------------|------------|-----------------------------------------------|------------------|------------------------------------------------------------------------------------------------------|
-| Advance care plan agreed               | 36685263   | SNOMED     | Advance care plan agreed                      | 1095851000000100 | [Advance care plan agreed](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=288)      |
-| Consultation with patient              | 37164964   | SNOMED     | Consultation with patient                     | 1237136005       | [Consultation with patient](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=289)     |
-| Consultation with patient              | 37168078   | SNOMED     | Face to face consultation with patient        | 1269515004       | [Consultation with patient](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=289)     |
-| Consultation with patient              | 4089048    | SNOMED     | New patient consultation                      | 185387006        | [Consultation with patient](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=289)     |
-| Discussion about care plan with family | 4247376    | SNOMED     | Discussion about care plan with family        | 406140001        | [Consultation with patient](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=289)     |
-| Decision authority documented          | 762209     | SNOMED     | Active healthcare surrogate                   | 3021000175108    | [Surrogate decision maker documented](https://indicate-eu.github.io/data-dictionary/#/concept-sets?id=290) |
-
 <!-- inject:Advance care plan agreed|Consultation with patient|Surrogate decision maker documented -->
 | Priority | Concept ID                                                       | Descendants | Vocabulary | Concept Name                           | Concept Code     | DD Concept Set                                                                                                         |
 |---       |---                                                               |---          |---         |---                                     |---               |---                                                                                                                     |
