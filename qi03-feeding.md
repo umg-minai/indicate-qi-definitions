@@ -68,6 +68,7 @@ It is reached if the intaken calories are 10 % less or more than the target.
 * Identify intensive care episodes using the concept [Intensive Care (32037)](https://athena.ohdsi.org/search-terms/terms/32037).
   See [INDICATE Mapping recommendations](https://indicate-eu.github.io/data-dictionary/#/mapping-recommendations).
   In CDM, ICU stays should be represented as a [`VISIT_OCCURRENCE`](https://ohdsi.github.io/CommonDataModel/cdm54.html#visit_occurrence) with `visit_type_concept_id = 32037`.
+* Gender is encoded in `person` table (Female 8532, Male 8507), see [INDICATE Mapping Recommendations](https://indicate-eu.github.io/data-dictionary/#/mapping-recommendations).
 
 @NOTE: @Jan maybe we have to redefine our 24 h period if the calorie intake
 counter is reset at a given time (e.g. every morning at 6:00)
@@ -181,9 +182,20 @@ initial calorie target [kcal/d] =
         - 14 kcal/d/kg body weight (actual body weight):
             actual body weight [kg] * 14 [kcal/d/kg]
     ELSE (BMI > 50)
-        - 24 kcal/d/kg body weight (ideal body weight):
-            24 kcal/d/kg * (48.4 + 77 * (body height [m] - 1.5))
+        - 24 kcal/d/kg body weight (ideal body weight, see below):
+            ideal body weight [kg] * 24 [kcal/d/kg]
 ```
+
+The ideal body weight (IBW) is determined as in [QI01](qi01-ventilation.md#ideal-body-weight).
+If the entry IBW is given we chose the most recent one.
+If it is missing
+we calculate the IBW based on the Devine formula:
+- women: `IBW = 45.5 [kg] + 0.91 [kg] * (body height [cm] - 152.4)`
+- men:   `IBW = 50 [kg] + 0.91 [kg] * (body height [cm] - 152.4)`
+- if the gender is not available:
+         `IBW = 47.75 [kg] + 0.91 [kg] * (body height [cm] - 152.4)`
+
+If multiple body height entries are given we chose the most recent one.
 
 The calorie target is adjusted by the insulin requirement and phosphate
 measurements on a daily basis [see Eike et al. 2019, fig. 3 and 4].
